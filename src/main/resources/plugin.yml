@@ -1,0 +1,20 @@
+name: BloqueProtector
+version: '${version}'
+main: dev.bloqueprotector.BloqueProtector
+api-version: '1.21'
+description: Protege tu terreno colocando un bloque protector.
+authors: [ BloqueProtector ]
+
+commands:
+  proteccion:
+    description: Gestiona tus zonas protegidas.
+    usage: /proteccion <menu|confiar|desconfiar|info|lista|ver>
+    aliases: [ prot, pb ]
+
+permissions:
+  bloqueprotector.usar:
+    description: Permite colocar bloques protectores.
+    default: true
+  bloqueprotector.admin:
+    description: Dar protectores, recargar, modo bypass y sin límite de zonas.
+    default: op

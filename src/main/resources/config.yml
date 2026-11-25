@@ -1,0 +1,170 @@
+# =========================================================
+#  BloqueProtector - configuración
+#  Los textos usan MiniMessage: <red>, <gold>, <bold>, <#ff8800>...
+#  https://docs.advntr.dev/minimessage/format.html
+# =========================================================
+
+# Cuántas zonas puede tener cada jugador (-1 = sin límite).
+# Los que tengan bloqueprotector.admin no tienen límite.
+limite-por-jugador: 3
+
+# Cuántos bloques POR DEBAJO del bloque protector siguen protegidos.
+# Más abajo de eso cualquiera puede picar (minas, cuevas, etc.).
+# Ejemplo: protector en Y=70 y profundidad 5 -> protegido de Y=65 hasta el cielo.
+# Cada tipo puede tener su propia "profundidad"; si no la tiene, se usa esta.
+profundidad-por-defecto: 5
+
+# Mundos donde NO se pueden poner protectores.
+mundos-desactivados:
+  - world_the_end
+
+proteger:
+  explosiones: true   # creepers, TNT, camas en el Nether...
+  fuego: true         # propagación y quema de bloques
+  mobs: true          # endermans, withers, ravagers que rompen bloques
+  pvp: false          # true = no se puede pelear dentro de las zonas
+
+borde:
+  segundos: 10        # tiempo que se muestran las partículas del borde
+
+# ---------------------------------------------------------
+#  Tipos de bloque protector
+#  radio: bloques desde el centro. radio 10 = zona de 21x21
+#  material: el bloque que se coloca (debe ser un bloque)
+#  Placeholders en nombre/lore: <tamano> <radio> <profundidad>
+# ---------------------------------------------------------
+tipos:
+  pequeno:
+    material: IRON_BLOCK
+    radio: 10
+    nombre: "<white><bold>Protector pequeño"
+    lore:
+      - "<gray>Protege una zona de <white><tamano></white>"
+      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - ""
+      - "<yellow>Colócalo en el centro de tu terreno."
+    receta:
+      activada: true
+      forma:
+        - "ABA"
+        - "BCB"
+        - "ABA"
+      ingredientes:
+        A: COBBLESTONE
+        B: IRON_INGOT
+        C: REDSTONE_BLOCK
+
+  mediano:
+    material: GOLD_BLOCK
+    radio: 20
+    nombre: "<gold><bold>Protector mediano"
+    lore:
+      - "<gray>Protege una zona de <white><tamano></white>"
+      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - ""
+      - "<yellow>Colócalo en el centro de tu terreno."
+    receta:
+      activada: true
+      forma:
+        - "ABA"
+        - "BCB"
+        - "ABA"
+      ingredientes:
+        A: IRON_BLOCK
+        B: GOLD_INGOT
+        C: DIAMOND
+
+  grande:
+    material: DIAMOND_BLOCK
+    radio: 40
+    profundidad: 10
+    nombre: "<aqua><bold>Protector grande"
+    lore:
+      - "<gray>Protege una zona de <white><tamano></white>"
+      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - ""
+      - "<yellow>Colócalo en el centro de tu terreno."
+    receta:
+      activada: true
+      forma:
+        - "ABA"
+        - "BCB"
+        - "ABA"
+      ingredientes:
+        A: DIAMOND
+        B: GOLD_BLOCK
+        C: NETHER_STAR
+
+# ---------------------------------------------------------
+#  Mensajes
+# ---------------------------------------------------------
+mensajes:
+  prefijo: "<dark_gray>[<gold>Protector</gold>]</dark_gray> "
+  ayuda: |-
+    <gold>Comandos:
+    <yellow>/proteccion menu</yellow> <gray>- menú de permisos (o clic derecho al protector)
+    <yellow>/proteccion confiar <jugador></yellow> <gray>- deja construir a alguien en tu zona
+    <yellow>/proteccion desconfiar <jugador></yellow> <gray>- le quita el permiso
+    <yellow>/proteccion info</yellow> <gray>- información de la zona donde estás
+    <yellow>/proteccion lista</yellow> <gray>- tus zonas
+    <yellow>/proteccion ver</yellow> <gray>- muestra el borde de la zona
+    <gray>Para quitar una zona, rompe su bloque protector.
+  zona-creada: "<green>¡Zona protegida creada! <gray>(<white><tamano></white>, desde Y=<white><y></white> hasta el cielo)"
+  zona-eliminada: "<yellow>Zona eliminada. Te devolvimos el bloque protector."
+  zona-ocupada: "<red>Esa zona se cruza con el terreno de <white><dueno></white>. Aléjate un poco más."
+  limite-alcanzado: "<red>Ya tienes el máximo de zonas (<limite>)."
+  mundo-desactivado: "<red>No puedes proteger terreno en este mundo."
+  sin-permiso-usar: "<red>No tienes permiso para usar bloques protectores."
+  sin-permiso-comando: "<red>No tienes permiso para eso."
+  solo-dueno-rompe: "<red>Solo <white><dueno></white> puede quitar este protector."
+  sin-permiso: "<red>Esta zona es de <white><dueno></white>"
+  pvp-desactivado: "<red>El PvP está desactivado en esta zona"
+  entrar-propia: "<green>Estás en tu zona protegida"
+  entrar-ajena: "<yellow>Zona de <white><dueno></white>"
+  salir: "<gray>Saliste de la zona de <dueno>"
+  no-hay-zona: "<red>No estás dentro de ninguna zona protegida."
+  no-es-tuya: "<red>Esta zona no es tuya."
+  confiado: "<green><jugador> ahora puede construir en tu zona."
+  ya-confiado: "<yellow><jugador> ya tenía permiso."
+  desconfiado: "<yellow><jugador> ya no puede construir en tu zona."
+  no-confiado: "<red><jugador> no tenía permiso en esta zona."
+  jugador-no-encontrado: "<red>No se encontró al jugador <jugador>."
+  tipo-no-existe: "<red>No existe el tipo de protector <tipo>."
+  dado: "<green>Se dieron <cantidad> protector(es) <tipo> a <jugador>."
+  uso-dar: "<red>Uso: /proteccion dar <jugador> <tipo> [cantidad]"
+  uso-confiar: "<red>Uso: /proteccion confiar <jugador>"
+  uso-desconfiar: "<red>Uso: /proteccion desconfiar <jugador>"
+  solo-jugadores: "<red>Este comando solo lo pueden usar jugadores."
+  recargado: "<green>Configuración recargada."
+  bypass-on: "<gold>Modo bypass ACTIVADO: puedes editar cualquier zona."
+  bypass-off: "<gray>Modo bypass desactivado."
+  info: |-
+    <gold>Zona de <white><dueno></white> <gray>(<tipo>)
+    <gray>Tamaño: <white><tamano></white> <gray>| Protegido desde Y=<white><ymin></white> hasta el cielo
+    <gray>Bloque protector: <white><x>, <y>, <z>
+    <gray>Confiados: <white><confiados>
+  lista-titulo: "<gold>Tus zonas (<cantidad>):"
+  lista-linea: "<gray>- <white><mundo></white> en <white><x>, <y>, <z></white> <gray>(<tamano>)"
+  lista-vacia: "<yellow>Todavía no tienes zonas."
+  # ---- Menú de permisos ----
+  menu-titulo: "<dark_gray>Permisos de visitantes"
+  menu-titulo-jugadores: "<dark_gray>Permisos por jugador"
+  menu-titulo-jugador: "<dark_gray>Permisos de <jugador>"
+  menu-estado-on: "<green>✔ Permitido"
+  menu-estado-off: "<red>✘ Bloqueado"
+  menu-clic-global: "<yellow>Clic para cambiar (todos los visitantes)"
+  menu-clic-jugador: "<yellow>Clic para cambiar (solo este jugador)"
+  menu-jugadores: "<gold><bold>Permisos por jugador"
+  menu-jugadores-lore: "<gray>Elige un jugador de tu zona."
+  menu-borde: "<aqua><bold>Ver borde de la zona"
+  menu-borde-lore: "<gray>Muestra partículas en el límite."
+  menu-cerrar: "<red><bold>Cerrar"
+  menu-volver: "<red><bold>Volver"
+  menu-anterior: "<yellow>Página anterior"
+  menu-siguiente: "<yellow>Página siguiente"
+  menu-sin-jugadores: "<gray>No hay jugadores en tu zona."
+  menu-jugador-propios: "<gold>Tiene permisos propios"
+  menu-jugador-general: "<gray>Usa los permisos de los visitantes"
+  menu-todos: "<green><bold>Todos los permisos"
+  menu-restablecer: "<red><bold>Restablecer"
+  menu-restablecer-lore: "<gray>Vuelve a usar los permisos de los visitantes."
