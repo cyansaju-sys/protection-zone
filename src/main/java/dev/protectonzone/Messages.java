@@ -1,4 +1,4 @@
-package dev.bloqueprotector;
+package dev.protectonzone;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;

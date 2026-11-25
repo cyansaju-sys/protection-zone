@@ -1,8 +1,8 @@
-package dev.bloqueprotector.gui;
+package dev.protectonzone.gui;
 
-import dev.bloqueprotector.BloqueProtector;
-import dev.bloqueprotector.region.Region;
-import dev.bloqueprotector.region.ZonePerm;
+import dev.protectonzone.BloqueProtector;
+import dev.protectonzone.region.Region;
+import dev.protectonzone.region.ZonePerm;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;

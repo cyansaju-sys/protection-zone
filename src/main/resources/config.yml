@@ -24,12 +24,19 @@ proteger:
   mobs: true          # endermans, withers, ravagers que rompen bloques
   pvp: false          # true = no se puede pelear dentro de las zonas
 
+# Botón "Detectar estructura" del menú de tamaño: busca la construcción junto al
+# protector (bloques no naturales conectados) y ajusta el tamaño con un margen.
+deteccion:
+  margen: 3          # bloques extra alrededor de la estructura
+  max-bloques: 20000 # tope de bloques a escanear
+
 borde:
   segundos: 10        # tiempo que se muestran las partículas del borde
 
 # ---------------------------------------------------------
 #  Tipos de bloque protector
-#  radio: bloques desde el centro. radio 10 = zona de 21x21
+#  radio: define el tamaño MÁXIMO de ancho y largo. radio 10 = hasta 21x21
+#  profundidad: máximo de bloques hacia abajo (el jugador elige menos si quiere)
 #  material: el bloque que se coloca (debe ser un bloque)
 #  Placeholders en nombre/lore: <tamano> <radio> <profundidad>
 # ---------------------------------------------------------
@@ -39,10 +46,10 @@ tipos:
     radio: 10
     nombre: "<white><bold>Protector pequeño"
     lore:
-      - "<gray>Protege una zona de <white><tamano></white>"
-      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - "<gray>Protege una zona de hasta <white><tamano></white>"
+      - "<gray>y hasta <white><profundidad></white> bloques hacia abajo."
       - ""
-      - "<yellow>Colócalo en el centro de tu terreno."
+      - "<yellow>Al colocarlo eliges ancho, largo y profundidad."
     receta:
       activada: true
       forma:
@@ -59,10 +66,10 @@ tipos:
     radio: 20
     nombre: "<gold><bold>Protector mediano"
     lore:
-      - "<gray>Protege una zona de <white><tamano></white>"
-      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - "<gray>Protege una zona de hasta <white><tamano></white>"
+      - "<gray>y hasta <white><profundidad></white> bloques hacia abajo."
       - ""
-      - "<yellow>Colócalo en el centro de tu terreno."
+      - "<yellow>Al colocarlo eliges ancho, largo y profundidad."
     receta:
       activada: true
       forma:
@@ -80,10 +87,10 @@ tipos:
     profundidad: 10
     nombre: "<aqua><bold>Protector grande"
     lore:
-      - "<gray>Protege una zona de <white><tamano></white>"
-      - "<gray>desde <white><profundidad></white> bloques abajo hasta el cielo."
+      - "<gray>Protege una zona de hasta <white><tamano></white>"
+      - "<gray>y hasta <white><profundidad></white> bloques hacia abajo."
       - ""
-      - "<yellow>Colócalo en el centro de tu terreno."
+      - "<yellow>Al colocarlo eliges ancho, largo y profundidad."
     receta:
       activada: true
       forma:
@@ -168,3 +175,19 @@ mensajes:
   menu-todos: "<green><bold>Todos los permisos"
   menu-restablecer: "<red><bold>Restablecer"
   menu-restablecer-lore: "<gray>Vuelve a usar los permisos de los visitantes."
+  # ---- Menú de tamaño al colocar el protector ----
+  tamano-titulo: "<dark_gray>Tamaño de la zona"
+  tamano-ancho: "<aqua><bold>Ancho: <valor>"
+  tamano-largo: "<gold><bold>Largo: <valor>"
+  tamano-profundidad: "<#a0522d><bold>Hacia abajo: <valor>"
+  tamano-limites: "<gray>Mínimo <min> · Máximo <max>"
+  tamano-confirmar: "<green><bold>Confirmar"
+  tamano-ocupado: "<red><bold>Se cruza con la zona de <dueno>"
+  tamano-resumen: "<gray>Zona de <white><tamano></white>, desde Y=<white><y></white> hasta el cielo."
+  tamano-cancelar: "<red><bold>Cancelar"
+  tamano-cancelado: "<yellow>Colocación cancelada. Te devolvimos el bloque protector."
+  tamano-detectar: "<aqua><bold>Detectar estructura"
+  tamano-detectar-lore: "<gray>Ajusta el tamaño a la construcción que toca el protector."
+  estructura-detectada: "<green>Estructura detectada (<bloques> bloques). Tamaño con margen de <margen>: <white><tamano></white>."
+  estructura-recortada: "<yellow>Estructura detectada (<bloques> bloques), pero no cabe entera en este tipo de protector. Tamaño máximo: <white><tamano></white>."
+  estructura-no-encontrada: "<red>No se encontró ninguna construcción junto al protector. Colócalo pegado a ella."

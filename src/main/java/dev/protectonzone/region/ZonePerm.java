@@ -1,4 +1,4 @@
-package dev.bloqueprotector.region;
+package dev.protectonzone.region;
 
 import org.bukkit.Material;
 

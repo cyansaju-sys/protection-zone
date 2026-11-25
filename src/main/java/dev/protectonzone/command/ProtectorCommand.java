@@ -1,9 +1,9 @@
-package dev.bloqueprotector.command;
+package dev.protectonzone.command;
 
-import dev.bloqueprotector.BloqueProtector;
-import dev.bloqueprotector.Messages;
-import dev.bloqueprotector.item.ProtectorType;
-import dev.bloqueprotector.region.Region;
+import dev.protectonzone.BloqueProtector;
+import dev.protectonzone.Messages;
+import dev.protectonzone.item.ProtectorType;
+import dev.protectonzone.region.Region;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -57,7 +57,7 @@ public final class ProtectorCommand implements TabExecutor {
             case "desconfiar" -> trust(p, args, false);
             case "menu" -> {
                 Region r = ownRegionHere(p);
-                if (r != null) dev.bloqueprotector.gui.ZoneMenu.openMain(plugin, p, r);
+                if (r != null) dev.protectonzone.gui.ZoneMenu.openMain(plugin, p, r);
             }
             case "info" -> info(p);
             case "lista" -> list(p);
@@ -142,7 +142,7 @@ public final class ProtectorCommand implements TabExecutor {
         msg.send(p, "info",
                 Placeholder.unparsed("dueno", r.getOwnerName()),
                 Placeholder.unparsed("tipo", r.getType()),
-                Placeholder.unparsed("tamano", r.size() + "x" + r.size()),
+                Placeholder.unparsed("tamano", r.sizeText()),
                 Placeholder.unparsed("x", String.valueOf(r.getCoreX())),
                 Placeholder.unparsed("y", String.valueOf(r.getCoreY())),
                 Placeholder.unparsed("z", String.valueOf(r.getCoreZ())),
@@ -164,7 +164,7 @@ public final class ProtectorCommand implements TabExecutor {
                     Placeholder.unparsed("x", String.valueOf(r.getCoreX())),
                     Placeholder.unparsed("y", String.valueOf(r.getCoreY())),
                     Placeholder.unparsed("z", String.valueOf(r.getCoreZ())),
-                    Placeholder.unparsed("tamano", r.size() + "x" + r.size()));
+                    Placeholder.unparsed("tamano", r.sizeText()));
         }
     }
 

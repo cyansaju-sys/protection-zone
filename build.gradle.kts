@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "dev.bloqueprotector"
+group = "dev.protectonzone"
 version = "1.0.0"
 
 val paperVersion: String by project

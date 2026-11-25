@@ -1,4 +1,4 @@
-package dev.bloqueprotector.item;
+package dev.protectonzone.item;
 
 import org.bukkit.Material;
 

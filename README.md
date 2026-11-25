@@ -24,7 +24,7 @@ El plugin queda en `build/libs/BloqueProtector-1.0.0.jar`. Cópialo a la carpeta
 
 | Acción | Cómo |
 |---|---|
-| Crear zona | Colocar el bloque protector (se craftea o lo da un admin) |
+| Crear zona | Colocar el bloque protector (se craftea o lo da un admin); se abre un menú para elegir **ancho, largo y profundidad** (hasta el máximo del tipo; el botón «Detectar estructura» ajusta el tamaño a la construcción con 3 bloques de margen). Si lo cierras sin confirmar, se cancela y recuperas el bloque |
 | Quitar zona | El dueño rompe el bloque protector (se le devuelve) |
 | Menú de permisos | Clic derecho al bloque protector (agachado con un bloque en la mano para apoyarlo) o `/proteccion menu` |
 | Dejar construir a alguien | `/proteccion confiar <jugador>` (parado en tu zona) |
@@ -59,7 +59,7 @@ Las zonas no se pueden cruzar entre sí. Hay un límite de zonas por jugador
 
 ## Tipos (config.yml)
 
-| Tipo | Bloque | Tamaño | Profundidad |
+| Tipo | Bloque | Tamaño máx. | Profundidad máx. |
 |---|---|---|---|
 | pequeno | Bloque de hierro | 21×21 | 5 |
 | mediano | Bloque de oro | 41×41 | 5 |

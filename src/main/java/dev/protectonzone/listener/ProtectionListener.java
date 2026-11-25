@@ -1,12 +1,13 @@
-package dev.bloqueprotector.listener;
+package dev.protectonzone.listener;
 
-import dev.bloqueprotector.BloqueProtector;
-import dev.bloqueprotector.Messages;
-import dev.bloqueprotector.item.ProtectorType;
-import dev.bloqueprotector.region.Region;
-import dev.bloqueprotector.region.RegionManager;
-import dev.bloqueprotector.region.ZonePerm;
-import dev.bloqueprotector.gui.ZoneMenu;
+import dev.protectonzone.BloqueProtector;
+import dev.protectonzone.Messages;
+import dev.protectonzone.item.ProtectorType;
+import dev.protectonzone.region.Region;
+import dev.protectonzone.region.RegionManager;
+import dev.protectonzone.region.ZonePerm;
+import dev.protectonzone.gui.SizeMenu;
+import dev.protectonzone.gui.ZoneMenu;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -79,7 +80,9 @@ public final class ProtectionListener implements Listener {
             msg.send(p, "limite-alcanzado", Placeholder.unparsed("limite", String.valueOf(limit)));
             return;
         }
-        Region overlap = regions.findOverlap(world, block.getX(), block.getZ(), type.radius());
+        // Comprobación mínima (3x3); el tamaño final se elige y valida en el menú
+        Region overlap = regions.findOverlap(world, block.getX() - 1, block.getX() + 1,
+                block.getZ() - 1, block.getZ() + 1);
         if (overlap != null) {
             e.setCancelled(true);
             msg.send(p, "zona-ocupada", Placeholder.unparsed("dueno", overlap.getOwnerName()));
@@ -87,27 +90,12 @@ public final class ProtectionListener implements Listener {
         }
     }
 
-    /** Se ejecuta al final: si nadie canceló la colocación, se crea la zona. */
+    /** Se ejecuta al final: si nadie canceló la colocación, se pregunta el tamaño de la zona. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlaceMonitor(BlockPlaceEvent e) {
         ProtectorType type = plugin.getItems().getType(e.getItemInHand());
         if (type == null) return;
-
-        Player p = e.getPlayer();
-        Block b = e.getBlockPlaced();
-        Region region = new Region(
-                java.util.UUID.randomUUID(),
-                p.getUniqueId(), p.getName(),
-                b.getWorld().getName(),
-                b.getX(), b.getY(), b.getZ(),
-                type.radius(), type.depth(), type.id(),
-                System.currentTimeMillis());
-        regions.add(region);
-
-        msg.send(p, "zona-creada",
-                Placeholder.unparsed("tamano", type.size() + "x" + type.size()),
-                Placeholder.unparsed("y", String.valueOf(region.minY())));
-        plugin.showBorder(p, region);
+        SizeMenu.begin(plugin, e.getPlayer(), e.getBlockPlaced(), type);
     }
 
     // =====================================================================
@@ -446,6 +434,7 @@ public final class ProtectionListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        SizeMenu.cancelPending(e.getPlayer().getUniqueId());
         plugin.forgetPlayer(e.getPlayer().getUniqueId());
     }
 

@@ -1,6 +1,6 @@
 name: BloqueProtector
 version: '${version}'
-main: dev.bloqueprotector.BloqueProtector
+main: dev.protectonzone.BloqueProtector
 api-version: '1.21'
 description: Protege tu terreno colocando un bloque protector.
 authors: [ BloqueProtector ]

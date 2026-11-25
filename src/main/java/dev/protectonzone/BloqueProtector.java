@@ -1,12 +1,12 @@
-package dev.bloqueprotector;
+package dev.protectonzone;
 
-import dev.bloqueprotector.command.ProtectorCommand;
-import dev.bloqueprotector.item.ProtectorItems;
-import dev.bloqueprotector.listener.ProtectionListener;
-import dev.bloqueprotector.region.Region;
-import dev.bloqueprotector.region.RegionManager;
-import dev.bloqueprotector.region.ZonePerm;
-import dev.bloqueprotector.gui.MenuListener;
+import dev.protectonzone.command.ProtectorCommand;
+import dev.protectonzone.item.ProtectorItems;
+import dev.protectonzone.listener.ProtectionListener;
+import dev.protectonzone.region.Region;
+import dev.protectonzone.region.RegionManager;
+import dev.protectonzone.region.ZonePerm;
+import dev.protectonzone.gui.MenuListener;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.command.PluginCommand;
@@ -53,6 +53,7 @@ public final class BloqueProtector extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        dev.protectonzone.gui.SizeMenu.cancelAll();
         if (regions != null) regions.save();
         if (items != null) items.unregisterRecipes();
     }

@@ -1,4 +1,4 @@
-package dev.bloqueprotector.region;
+package dev.protectonzone.region;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -7,7 +7,7 @@ import java.util.*;
 
 /**
  * Zona protegida creada por un bloque protector.
- * Es un cuadrado centrado en el bloque, que va desde (coreY - profundidad) hasta el cielo.
+ * Es un rectángulo (ancho x largo) centrado en el bloque, que va desde (coreY - profundidad) hasta el cielo.
  * Todo lo que quede por debajo de minY se puede picar libremente.
  */
 public final class Region {
@@ -17,7 +17,8 @@ public final class Region {
     private String ownerName;
     private final String world;
     private final int coreX, coreY, coreZ;
-    private final int radius;
+    private final int width;  // ancho (eje X)
+    private final int length; // largo (eje Z)
     private final int depth;
     private final String type;
     private final long createdAt;
@@ -27,7 +28,7 @@ public final class Region {
     private final Map<UUID, EnumSet<ZonePerm>> playerPerms = new HashMap<>();
 
     public Region(UUID id, UUID owner, String ownerName, String world,
-                  int coreX, int coreY, int coreZ, int radius, int depth,
+                  int coreX, int coreY, int coreZ, int width, int length, int depth,
                   String type, long createdAt) {
         this.id = id;
         this.owner = owner;
@@ -36,7 +37,8 @@ public final class Region {
         this.coreX = coreX;
         this.coreY = coreY;
         this.coreZ = coreZ;
-        this.radius = radius;
+        this.width = Math.max(1, width);
+        this.length = Math.max(1, length);
         this.depth = depth;
         this.type = type;
         this.createdAt = createdAt;
@@ -44,13 +46,16 @@ public final class Region {
 
     // ---- Geometría ----
 
-    public int minX() { return coreX - radius; }
-    public int maxX() { return coreX + radius; }
-    public int minZ() { return coreZ - radius; }
-    public int maxZ() { return coreZ + radius; }
+    /** Borde mínimo de un lado de tamaño `size` centrado en `core`. */
+    public static int minOf(int core, int size) { return core - (size - 1) / 2; }
+
+    public int minX() { return minOf(coreX, width); }
+    public int maxX() { return minX() + width - 1; }
+    public int minZ() { return minOf(coreZ, length); }
+    public int maxZ() { return minZ() + length - 1; }
     /** Altura más baja protegida. Por debajo de esto se puede picar. */
     public int minY() { return coreY - depth; }
-    public int size() { return radius * 2 + 1; }
+    public String sizeText() { return width + "x" + length; }
 
     public boolean contains(String worldName, int x, int y, int z) {
         return world.equals(worldName)
@@ -68,10 +73,10 @@ public final class Region {
      * Comprueba si un área cuadrada (en X/Z) se cruza con esta zona.
      * Como todas las zonas llegan hasta el cielo, basta con comparar X/Z.
      */
-    public boolean overlaps(String worldName, int x, int z, int r) {
+    public boolean overlaps(String worldName, int fromX, int toX, int fromZ, int toZ) {
         if (!world.equals(worldName)) return false;
-        return x - r <= maxX() && x + r >= minX()
-                && z - r <= maxZ() && z + r >= minZ();
+        return fromX <= maxX() && toX >= minX()
+                && fromZ <= maxZ() && toZ >= minZ();
     }
 
     public boolean isCore(Block block) {
@@ -142,7 +147,8 @@ public final class Region {
     public int getCoreX() { return coreX; }
     public int getCoreY() { return coreY; }
     public int getCoreZ() { return coreZ; }
-    public int getRadius() { return radius; }
+    public int getWidth() { return width; }
+    public int getLength() { return length; }
     public int getDepth() { return depth; }
     public String getType() { return type; }
     public long getCreatedAt() { return createdAt; }

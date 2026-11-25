@@ -1,6 +1,6 @@
-package dev.bloqueprotector.region;
+package dev.protectonzone.region;
 
-import dev.bloqueprotector.BloqueProtector;
+import dev.protectonzone.BloqueProtector;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
@@ -56,15 +56,15 @@ public final class RegionManager {
     }
 
     /** Primera zona que se cruza con el área indicada, o null si está libre. */
-    public Region findOverlap(String world, int x, int z, int radius) {
+    public Region findOverlap(String world, int minX, int maxX, int minZ, int maxZ) {
         Map<Long, List<Region>> worldIndex = index.get(world);
         if (worldIndex == null) return null;
-        for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++) {
-            for (int cz = (z - radius) >> 4; cz <= (z + radius) >> 4; cz++) {
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
                 List<Region> list = worldIndex.get(chunkKey(cx, cz));
                 if (list == null) continue;
                 for (Region r : list) {
-                    if (r.overlaps(world, x, z, radius)) return r;
+                    if (r.overlaps(world, minX, maxX, minZ, maxZ)) return r;
                 }
             }
         }
@@ -147,7 +147,8 @@ public final class RegionManager {
                         s.getString("nombre-dueno", "?"),
                         Objects.requireNonNull(s.getString("mundo")),
                         s.getInt("x"), s.getInt("y"), s.getInt("z"),
-                        s.getInt("radio"),
+                        s.contains("ancho") ? s.getInt("ancho") : s.getInt("radio") * 2 + 1,
+                        s.contains("largo") ? s.getInt("largo") : s.getInt("radio") * 2 + 1,
                         s.getInt("profundidad"),
                         s.getString("tipo", ""),
                         s.getLong("creado"));
@@ -196,7 +197,8 @@ public final class RegionManager {
             yaml.set(p + "x", r.getCoreX());
             yaml.set(p + "y", r.getCoreY());
             yaml.set(p + "z", r.getCoreZ());
-            yaml.set(p + "radio", r.getRadius());
+            yaml.set(p + "ancho", r.getWidth());
+            yaml.set(p + "largo", r.getLength());
             yaml.set(p + "profundidad", r.getDepth());
             yaml.set(p + "tipo", r.getType());
             yaml.set(p + "creado", r.getCreatedAt());

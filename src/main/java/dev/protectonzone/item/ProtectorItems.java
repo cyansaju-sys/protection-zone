@@ -1,6 +1,6 @@
-package dev.bloqueprotector.item;
+package dev.protectonzone.item;
 
-import dev.bloqueprotector.BloqueProtector;
+import dev.protectonzone.BloqueProtector;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
