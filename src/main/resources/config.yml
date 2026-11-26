@@ -33,6 +33,9 @@ deteccion:
 borde:
   segundos: 10        # tiempo que se muestran las partículas del borde
 
+previsualizar:
+  segundos: 6         # tiempo que se ve la zona antes de volver al menú de tamaño
+
 # ---------------------------------------------------------
 #  Tipos de bloque protector
 #  radio: define el tamaño MÁXIMO de ancho y largo. radio 10 = hasta 21x21
@@ -127,6 +130,14 @@ mensajes:
   sin-permiso: "<red>Esta zona es de <white><dueno></white>"
   pvp-desactivado: "<red>El PvP está desactivado en esta zona"
   entrar-propia: "<green>Estás en tu zona protegida"
+  entrar-abandonada: "<yellow>Área protegida"
+  salir-abandonada: "<gray>Saliste de un área protegida"
+  sin-permiso-abandonada: "<red>Área protegida"
+  zona-abandonada: "<yellow>Abandonaste la zona. Sigue protegida y solo un admin puede reasignarla."
+  zona-reasignada: "<green>Zona reasignada a <jugador>."
+  uso-reasignar: "<red>Uso: /proteccion reasignar <jugador>"
+  menu-abandonar: "<red><bold>Abandonar"
+  menu-abandonar-lore: "<gray>Sigue protegida; solo un admin la reasigna."
   entrar-ajena: "<yellow>Zona de <white><dueno></white>"
   salir: "<gray>Saliste de la zona de <dueno>"
   no-hay-zona: "<red>No estás dentro de ninguna zona protegida."
@@ -177,8 +188,11 @@ mensajes:
   menu-restablecer-lore: "<gray>Vuelve a usar los permisos de los visitantes."
   # ---- Menú de tamaño al colocar el protector ----
   tamano-titulo: "<dark_gray>Tamaño de la zona"
-  tamano-ancho: "<aqua><bold>Ancho: <valor>"
-  tamano-largo: "<gold><bold>Largo: <valor>"
+  tamano-total: "<white><bold>Tamaño total: <valor>"
+  tamano-norte: "<aqua><bold>Norte: <valor>"
+  tamano-sur: "<gold><bold>Sur: <valor>"
+  tamano-este: "<green><bold>Este: <valor>"
+  tamano-oeste: "<yellow><bold>Oeste: <valor>"
   tamano-profundidad: "<#a0522d><bold>Hacia abajo: <valor>"
   tamano-limites: "<gray>Mínimo <min> · Máximo <max>"
   tamano-confirmar: "<green><bold>Confirmar"
@@ -186,6 +200,9 @@ mensajes:
   tamano-resumen: "<gray>Zona de <white><tamano></white>, desde Y=<white><y></white> hasta el cielo."
   tamano-cancelar: "<red><bold>Cancelar"
   tamano-cancelado: "<yellow>Colocación cancelada. Te devolvimos el bloque protector."
+  tamano-previsualizar: "<light_purple><bold>Previsualizar"
+  tamano-previsualizar-lore: "<gray>Muestra el borde de <white><tamano></white> sin guardar. El menú se reabre con tus valores."
+  tamano-previsualizando: "<yellow>Previsualizando <white><tamano></white> durante <segundos> s. El menú se reabrirá con tus valores."
   tamano-detectar: "<aqua><bold>Detectar estructura"
   tamano-detectar-lore: "<gray>Ajusta el tamaño a la construcción que toca el protector."
   estructura-detectada: "<green>Estructura detectada (<bloques> bloques). Tamaño con margen de <margen>: <white><tamano></white>."

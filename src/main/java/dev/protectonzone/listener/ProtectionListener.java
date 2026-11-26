@@ -57,7 +57,7 @@ public final class ProtectionListener implements Listener {
         ProtectorType type = plugin.getItems().getType(e.getItemInHand());
 
         if (type == null) {
-            denyIfNeeded(e, p, block.getLocation(), ZonePerm.COLOCAR);
+            denyIfNeeded(e, p, block.getLocation(), ZonePerm.CONSTRUIR);
             return;
         }
 
@@ -115,7 +115,7 @@ public final class ProtectionListener implements Listener {
             }
             return;
         }
-        denyIfNeeded(e, p, b.getLocation(), ZonePerm.ROMPER);
+        denyIfNeeded(e, p, b.getLocation(), ZonePerm.CONSTRUIR);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -151,7 +151,7 @@ public final class ProtectionListener implements Listener {
         if (action == Action.PHYSICAL) {
             Region r = regions.getAt(b);
             if (r == null) return;
-            ZonePerm perm = Tag.PRESSURE_PLATES.isTagged(b.getType()) ? ZonePerm.REDSTONE : ZonePerm.COLOCAR;
+            ZonePerm perm = Tag.PRESSURE_PLATES.isTagged(b.getType()) ? ZonePerm.REDSTONE : ZonePerm.CONSTRUIR;
             if (!plugin.can(p, b.getLocation(), perm)) e.setCancelled(true);
             return;
         }
@@ -182,11 +182,11 @@ public final class ProtectionListener implements Listener {
         // Ítems que modifican bloques: mechero, harina de hueso, azada, pala, hacha, huevos...
         boolean usesItem = item != null && !item.getType().isAir()
                 && !item.getType().isBlock() && !item.getType().isEdible();
-        if (needed == null && usesItem) needed = ZonePerm.COLOCAR;
+        if (needed == null && usesItem) needed = ZonePerm.CONSTRUIR;
         if (needed == null || plugin.can(p, b.getLocation(), needed)) return;
 
         e.setCancelled(true);
-        msg.deny(p, r.getOwnerName());
+        msg.deny(p, r);
     }
 
     /** Qué permiso hace falta para usar este bloque con clic derecho. */
@@ -208,17 +208,17 @@ public final class ProtectionListener implements Listener {
         Region r = regions.getAt(e.getItem().getLocation());
         if (r == null || plugin.can(p, e.getItem().getLocation(), ZonePerm.RECOGER)) return;
         e.setCancelled(true);
-        msg.deny(p, r.getOwnerName());
+        msg.deny(p, r);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent e) {
-        denyIfNeeded(e, e.getPlayer(), e.getBlock().getLocation(), ZonePerm.COLOCAR);
+        denyIfNeeded(e, e.getPlayer(), e.getBlock().getLocation(), ZonePerm.CONSTRUIR);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent e) {
-        denyIfNeeded(e, e.getPlayer(), e.getBlock().getLocation(), ZonePerm.ROMPER);
+        denyIfNeeded(e, e.getPlayer(), e.getBlock().getLocation(), ZonePerm.CONSTRUIR);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -282,7 +282,7 @@ public final class ProtectionListener implements Listener {
         if (attacker != null) {
             if (!plugin.can(attacker, victim.getLocation(), ZonePerm.ENTIDADES)) {
                 e.setCancelled(true);
-                msg.deny(attacker, r.getOwnerName());
+                msg.deny(attacker, r);
             }
         } else if (victim instanceof ArmorStand || victim instanceof ItemFrame) {
             e.setCancelled(true); // explosiones y mobs no rompen soportes ni marcos
@@ -335,9 +335,9 @@ public final class ProtectionListener implements Listener {
         if (r == null) return;
         Player p = e.getPlayer();
         if (p != null) {
-            if (!plugin.can(p, e.getBlock().getLocation(), ZonePerm.COLOCAR)) {
+            if (!plugin.can(p, e.getBlock().getLocation(), ZonePerm.CONSTRUIR)) {
                 e.setCancelled(true);
-                msg.deny(p, r.getOwnerName());
+                msg.deny(p, r);
             }
         } else if (plugin.getConfig().getBoolean("proteger.fuego", true)
                 && e.getCause() != BlockIgniteEvent.IgniteCause.FLINT_AND_STEEL) {
@@ -380,7 +380,7 @@ public final class ProtectionListener implements Listener {
     public void onEntityChangeBlock(EntityChangeBlockEvent e) {
         Entity ent = e.getEntity();
         if (ent instanceof Player p) {
-            denyIfNeeded(e, p, e.getBlock().getLocation(), ZonePerm.COLOCAR);
+            denyIfNeeded(e, p, e.getBlock().getLocation(), ZonePerm.CONSTRUIR);
             return;
         }
         if ((ent instanceof Enderman || ent instanceof Wither || ent instanceof Ravager
@@ -414,10 +414,11 @@ public final class ProtectionListener implements Listener {
     private void notifyBorder(Player p, Region from, Region to) {
         if (from == to) return;
         if (to != null) {
-            String key = to.isOwner(p.getUniqueId()) ? "entrar-propia" : "entrar-ajena";
+            String key = to.isAbandoned() ? "entrar-abandonada"
+                    : to.isOwner(p.getUniqueId()) ? "entrar-propia" : "entrar-ajena";
             msg.actionBar(p, key, Placeholder.unparsed("dueno", to.getOwnerName()));
         } else {
-            msg.actionBar(p, "salir", Placeholder.unparsed("dueno", from.getOwnerName()));
+            msg.actionBar(p, from.isAbandoned() ? "salir-abandonada" : "salir", Placeholder.unparsed("dueno", from.getOwnerName()));
         }
     }
 
@@ -447,7 +448,7 @@ public final class ProtectionListener implements Listener {
         Region r = regions.getAt(loc);
         if (r == null || plugin.can(p, loc, perm)) return;
         e.setCancelled(true);
-        msg.deny(p, r.getOwnerName());
+        msg.deny(p, r);
     }
 
     /** Obtiene el jugador detrás de una entidad (directo o que disparó un proyectil). */

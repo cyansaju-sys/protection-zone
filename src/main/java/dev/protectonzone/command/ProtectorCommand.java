@@ -21,7 +21,7 @@ import java.util.*;
 public final class ProtectorCommand implements TabExecutor {
 
     private static final List<String> PLAYER_SUBS = List.of("menu", "confiar", "desconfiar", "info", "lista", "ver");
-    private static final List<String> ADMIN_SUBS = List.of("dar", "bypass", "recargar");
+    private static final List<String> ADMIN_SUBS = List.of("dar", "bypass", "recargar", "reasignar");
 
     private final BloqueProtector plugin;
     private final Messages msg;
@@ -40,6 +40,7 @@ public final class ProtectorCommand implements TabExecutor {
         String sub = args[0].toLowerCase(Locale.ROOT);
 
         if (sub.equals("dar")) return give(sender, args);
+        if (sub.equals("reasignar")) return reassign(sender, args);
         if (sub.equals("recargar")) {
             if (!checkAdmin(sender)) return true;
             plugin.reload();
@@ -103,6 +104,34 @@ public final class ProtectorCommand implements TabExecutor {
                 Placeholder.unparsed("cantidad", String.valueOf(amount)),
                 Placeholder.unparsed("tipo", type.id()),
                 Placeholder.unparsed("jugador", target.getName()));
+        return true;
+    }
+
+    // /proteccion reasignar <jugador>  (solo admin, dentro de la zona)
+    private boolean reassign(CommandSender sender, String[] args) {
+        if (!checkAdmin(sender)) return true;
+        if (!(sender instanceof Player p)) {
+            msg.send(sender, "solo-jugadores");
+            return true;
+        }
+        if (args.length < 2) {
+            msg.send(p, "uso-reasignar");
+            return true;
+        }
+        Region r = plugin.getRegions().getAt(p.getLocation());
+        if (r == null) {
+            msg.send(p, "no-hay-zona");
+            return true;
+        }
+        OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(args[1]);
+        if (target == null) {
+            msg.send(p, "jugador-no-encontrado", Placeholder.unparsed("jugador", args[1]));
+            return true;
+        }
+        String name = target.getName() != null ? target.getName() : args[1];
+        r.assignTo(target.getUniqueId(), name);
+        plugin.getRegions().save();
+        msg.send(p, "zona-reasignada", Placeholder.unparsed("jugador", name));
         return true;
     }
 
@@ -207,7 +236,7 @@ public final class ProtectorCommand implements TabExecutor {
             if (sender.hasPermission(BloqueProtector.PERM_ADMIN)) options.addAll(ADMIN_SUBS);
         } else if (args.length == 2) {
             String sub = args[0].toLowerCase(Locale.ROOT);
-            if (sub.equals("confiar") || sub.equals("dar")) {
+            if (sub.equals("confiar") || sub.equals("dar") || sub.equals("reasignar")) {
                 for (Player online : Bukkit.getOnlinePlayers()) options.add(online.getName());
             } else if (sub.equals("desconfiar") && sender instanceof Player p) {
                 Region r = plugin.getRegions().getAt(p.getLocation());

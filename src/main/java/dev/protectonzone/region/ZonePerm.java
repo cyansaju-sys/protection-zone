@@ -5,8 +5,7 @@ import org.bukkit.Material;
 /** Permisos que el dueño puede dar a los visitantes de su zona. */
 public enum ZonePerm {
 
-    ROMPER("Romper bloques", Material.DIAMOND_PICKAXE, "Quitar bloques y recoger líquidos con cubeta."),
-    COLOCAR("Colocar bloques", Material.BRICKS, "Poner bloques, cubetas, fuego y usar herramientas."),
+    CONSTRUIR("Poner y quitar bloques", Material.DIAMOND_PICKAXE, "Poner y quitar bloques, usar cubetas, fuego y herramientas."),
     COFRES("Abrir cofres", Material.CHEST, "Cofres, barriles, shulkers, hornos, tolvas..."),
     RECOGER("Recoger items", Material.HOPPER, "Agarrar los items que están en el suelo."),
     REDSTONE("Botones y palancas", Material.LEVER, "Botones, palancas y placas de presión."),

@@ -27,8 +27,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Menú que aparece al colocar un bloque protector: se elige ancho, largo y profundidad
- * (hasta el máximo del tipo). Si se cierra sin confirmar, el bloque se quita y se devuelve.
+ * Menú que aparece al colocar un bloque protector: se elige cuánto se extiende la zona hacia el
+ * norte, sur, este y oeste (o el tamaño total de golpe) y la profundidad, hasta el máximo del tipo. Si se cierra sin confirmar, el bloque se quita y se devuelve.
  */
 public final class SizeMenu implements InventoryHolder {
 
@@ -36,27 +36,34 @@ public final class SizeMenu implements InventoryHolder {
     private static final int MIN_SIZE = 3;
     private static final int[] STEPS = {-5, -1, 1, 5};
     private static final int[] STEP_COLS = {1, 2, 6, 7};
-    private static final int CONFIRM_SLOT = 30;
-    private static final int DETECT_SLOT = 31;
-    private static final int CANCEL_SLOT = 32;
+    // Filas: 0 tamaño total, 1 norte, 2 sur, 3 este, 4 oeste, 5 profundidad. Botones en la columna 8.
+    private static final int CONFIRM_SLOT = 8;
+    private static final int PREVIEW_SLOT = 17;
+    private static final int DETECT_SLOT = 26;
+    private static final int CANCEL_SLOT = 35;
 
     private final BloqueProtector plugin;
     private final Player player;
     private final Location blockLoc;
     private final ProtectorType type;
     private final Inventory inventory;
-    private int width, length, depth;
+    /** Bloques que se extienden desde el protector hacia cada lado (sin contarlo). */
+    private int north, south, east, west, depth;
     private boolean done;
+    private boolean previewing;
 
     private SizeMenu(BloqueProtector plugin, Player player, Block block, ProtectorType type) {
         this.plugin = plugin;
         this.player = player;
         this.blockLoc = block.getLocation();
         this.type = type;
-        this.width = type.size();
-        this.length = type.size();
+        int half = (type.size() - 1) / 2;
+        this.north = half;
+        this.west = half;
+        this.south = type.size() - 1 - half;
+        this.east = type.size() - 1 - half;
         this.depth = type.depth();
-        this.inventory = Bukkit.createInventory(this, 36, plugin.getMessages().plain("tamano-titulo"));
+        this.inventory = Bukkit.createInventory(this, 54, plugin.getMessages().plain("tamano-titulo"));
         refresh();
     }
 
@@ -67,11 +74,23 @@ public final class SizeMenu implements InventoryHolder {
         cancelPending(player.getUniqueId());
         SizeMenu menu = new SizeMenu(plugin, player, block, type);
         PENDING.put(player.getUniqueId(), menu);
+        menu.startLivePreview();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (PENDING.get(player.getUniqueId()) == menu && player.isOnline()) {
                 player.openInventory(menu.inventory);
             }
         });
+    }
+
+    /** Dibuja el borde de la zona con los valores actuales mientras la colocación siga pendiente. */
+    private void startLivePreview() {
+        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            if (done || !player.isOnline() || PENDING.get(player.getUniqueId()) != this) {
+                task.cancel();
+                return;
+            }
+            plugin.drawBorder(player, build());
+        }, 1L, 10L);
     }
 
     public static void cancelPending(UUID uuid) {
@@ -85,7 +104,7 @@ public final class SizeMenu implements InventoryHolder {
 
     /** Llamado al cerrarse el inventario. */
     public void closed() {
-        if (!done) undo();
+        if (!done && !previewing) undo();
     }
 
     /** Quita el bloque colocado y devuelve el protector al jugador. */
@@ -111,27 +130,57 @@ public final class SizeMenu implements InventoryHolder {
     private int maxSize() { return type.size(); }
     private int minSize() { return Math.min(MIN_SIZE, maxSize()); }
 
-    private int minX() { return Region.minOf(blockLoc.getBlockX(), width); }
-    private int minZ() { return Region.minOf(blockLoc.getBlockZ(), length); }
+    private int width() { return west + east + 1; }
+    private int length() { return north + south + 1; }
 
     private Region overlap() {
         return plugin.getRegions().findOverlap(blockLoc.getWorld().getName(),
-                minX(), minX() + width - 1, minZ(), minZ() + length - 1);
+                blockLoc.getBlockX() - west, blockLoc.getBlockX() + east,
+                blockLoc.getBlockZ() - north, blockLoc.getBlockZ() + south);
+    }
+
+    private Region build() {
+        return new Region(UUID.randomUUID(), player.getUniqueId(), player.getName(),
+                blockLoc.getWorld().getName(), blockLoc.getBlockX(), blockLoc.getBlockY(), blockLoc.getBlockZ(),
+                north, south, east, west, depth, type.id(), System.currentTimeMillis());
+    }
+
+    /** Cambia un lado dentro de los límites (el total del eje entre mínimo y máximo). */
+    private int side(int value, int step, int opposite) {
+        int lo = Math.max(0, minSize() - 1 - opposite);
+        int hi = Math.max(lo, maxSize() - 1 - opposite);
+        return clamp(value + step, lo, hi);
+    }
+
+    /** Cambia el tamaño total de ambos ejes, repartiendo cada bloque entre los dos lados. */
+    private void resize(int step) {
+        for (int i = 0; i < Math.abs(step); i++) {
+            if (step > 0) {
+                if (width() < maxSize()) { if (west < east) west++; else east++; }
+                if (length() < maxSize()) { if (north < south) north++; else south++; }
+            } else {
+                if (width() > minSize()) { if (east > west && east > 0 || west == 0) east--; else west--; }
+                if (length() > minSize()) { if (south > north && south > 0 || north == 0) south--; else north--; }
+            }
+        }
     }
 
     // ---------------- Interfaz ----------------
 
     private void refresh() {
         inventory.clear();
-        dimension(0, Material.LIGHT_BLUE_STAINED_GLASS_PANE, "tamano-ancho", width, minSize(), maxSize());
-        dimension(1, Material.ORANGE_STAINED_GLASS_PANE, "tamano-largo", length, minSize(), maxSize());
-        dimension(2, Material.BROWN_STAINED_GLASS_PANE, "tamano-profundidad", depth, 0, type.depth());
+        dimension(0, Material.NETHER_STAR, "tamano-total", Math.max(width(), length()), minSize(), maxSize());
+        dimension(1, Material.LIGHT_BLUE_STAINED_GLASS_PANE, "tamano-norte", north, 0, maxSize() - 1);
+        dimension(2, Material.ORANGE_STAINED_GLASS_PANE, "tamano-sur", south, 0, maxSize() - 1);
+        dimension(3, Material.LIME_STAINED_GLASS_PANE, "tamano-este", east, 0, maxSize() - 1);
+        dimension(4, Material.YELLOW_STAINED_GLASS_PANE, "tamano-oeste", west, 0, maxSize() - 1);
+        dimension(5, Material.BROWN_STAINED_GLASS_PANE, "tamano-profundidad", depth, 0, type.depth());
 
         Region overlap = overlap();
         TagResolver[] values = {
-                Placeholder.unparsed("tamano", width + "x" + length),
-                Placeholder.unparsed("ancho", String.valueOf(width)),
-                Placeholder.unparsed("largo", String.valueOf(length)),
+                Placeholder.unparsed("tamano", width() + "x" + length()),
+                Placeholder.unparsed("ancho", String.valueOf(width())),
+                Placeholder.unparsed("largo", String.valueOf(length())),
                 Placeholder.unparsed("profundidad", String.valueOf(depth)),
                 Placeholder.unparsed("y", String.valueOf(blockLoc.getBlockY() - depth)),
                 Placeholder.unparsed("dueno", overlap != null ? overlap.getOwnerName() : "")
@@ -139,6 +188,9 @@ public final class SizeMenu implements InventoryHolder {
         inventory.setItem(CONFIRM_SLOT, item(overlap == null ? Material.EMERALD_BLOCK : Material.BARRIER,
                 plugin.getMessages().plain(overlap == null ? "tamano-confirmar" : "tamano-ocupado", values),
                 List.of(plugin.getMessages().plain("tamano-resumen", values)), 1));
+        inventory.setItem(PREVIEW_SLOT, item(Material.ENDER_EYE,
+                plugin.getMessages().plain("tamano-previsualizar"),
+                List.of(plugin.getMessages().plain("tamano-previsualizar-lore", values)), 1));
         inventory.setItem(DETECT_SLOT, item(Material.SPYGLASS,
                 plugin.getMessages().plain("tamano-detectar"),
                 List.of(plugin.getMessages().plain("tamano-detectar-lore", values)), 1));
@@ -187,6 +239,10 @@ public final class SizeMenu implements InventoryHolder {
             confirm();
             return;
         }
+        if (slot == PREVIEW_SLOT) {
+            preview();
+            return;
+        }
         if (slot == DETECT_SLOT) {
             detect();
             return;
@@ -196,24 +252,49 @@ public final class SizeMenu implements InventoryHolder {
             return;
         }
         int row = slot / 9, col = slot % 9;
-        if (row > 2) return;
+        if (row > 5) return;
         for (int i = 0; i < STEPS.length; i++) {
             if (STEP_COLS[i] != col) continue;
+            int step = STEPS[i];
             switch (row) {
-                case 0 -> width = clamp(width + STEPS[i], minSize(), maxSize());
-                case 1 -> length = clamp(length + STEPS[i], minSize(), maxSize());
-                default -> depth = clamp(depth + STEPS[i], 0, type.depth());
+                case 0 -> resize(step);
+                case 1 -> north = side(north, step, south);
+                case 2 -> south = side(south, step, north);
+                case 3 -> east = side(east, step, west);
+                case 4 -> west = side(west, step, east);
+                default -> depth = clamp(depth + step, 0, type.depth());
             }
             refresh();
             return;
         }
     }
 
+    /**
+     * Cierra el menú un momento para ver el borde de la zona con los valores actuales
+     * (sin guardarla) y lo vuelve a abrir con esos mismos valores.
+     */
+    private void preview() {
+        int seconds = Math.max(1, plugin.getConfig().getInt("previsualizar.segundos", 6));
+        Region temp = build();
+        previewing = true;
+        player.closeInventory();
+        plugin.getMessages().send(player, "tamano-previsualizando",
+                Placeholder.unparsed("tamano", temp.sizeText()),
+                Placeholder.unparsed("segundos", String.valueOf(seconds)));
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            previewing = false;
+            if (!done && PENDING.get(player.getUniqueId()) == this && player.isOnline()) {
+                refresh();
+                player.openInventory(inventory);
+            }
+        }, seconds * 20L);
+    }
+
     /** Escanea la construcción junto al protector y ajusta ancho, largo y profundidad con un margen. */
     private void detect() {
         int margin = Math.max(0, plugin.getConfig().getInt("deteccion.margen", 3));
         int maxBlocks = Math.max(100, plugin.getConfig().getInt("deteccion.max-bloques", 20000));
-        int reach = maxSize() / 2 + margin;
+        int reach = maxSize() - 1;
         StructureDetector.Result r = StructureDetector.detect(blockLoc.getBlock(), reach,
                 reach, type.depth() + margin, maxBlocks);
         if (!r.found()) {
@@ -221,21 +302,31 @@ public final class SizeMenu implements InventoryHolder {
             return;
         }
         int cx = blockLoc.getBlockX(), cy = blockLoc.getBlockY(), cz = blockLoc.getBlockZ();
-        // La zona está centrada en el protector, así que se usa la mayor distancia a cada lado
-        int needW = 2 * (Math.max(cx - r.minX(), r.maxX() - cx) + margin) + 1;
-        int needL = 2 * (Math.max(cz - r.minZ(), r.maxZ() - cz) + margin) + 1;
+        int needN = Math.max(0, cz - r.minZ() + margin), needS = Math.max(0, r.maxZ() - cz + margin);
+        int needE = Math.max(0, r.maxX() - cx + margin), needW = Math.max(0, cx - r.minX() + margin);
         int needD = Math.max(0, cy - r.minY() + margin);
 
-        width = clamp(needW, minSize(), maxSize());
-        length = clamp(needL, minSize(), maxSize());
+        int[] z = fit(needN, needS);
+        int[] x = fit(needW, needE);
+        north = z[0];
+        south = z[1];
+        west = x[0];
+        east = x[1];
         depth = clamp(needD, 0, type.depth());
         refresh();
 
-        boolean clamped = width < needW || length < needL || depth < needD;
+        boolean clamped = north < needN || south < needS || east < needE || west < needW || depth < needD;
         plugin.getMessages().send(player, clamped ? "estructura-recortada" : "estructura-detectada",
                 Placeholder.unparsed("bloques", String.valueOf(r.count())),
                 Placeholder.unparsed("margen", String.valueOf(margin)),
-                Placeholder.unparsed("tamano", width + "x" + length));
+                Placeholder.unparsed("tamano", width() + "x" + length()));
+    }
+
+    /** Ajusta dos lados opuestos para que el total quepa entre el mínimo y el máximo. */
+    private int[] fit(int a, int b) {
+        while (a + b + 1 > maxSize()) { if (a >= b) a--; else b--; }
+        while (a + b + 1 < minSize()) { if (a <= b) a++; else b++; }
+        return new int[]{a, b};
     }
 
     private static int clamp(int v, int min, int max) {
@@ -254,9 +345,7 @@ public final class SizeMenu implements InventoryHolder {
                     Placeholder.unparsed("dueno", overlap.getOwnerName()));
             return;
         }
-        Region region = new Region(UUID.randomUUID(), player.getUniqueId(), player.getName(),
-                blockLoc.getWorld().getName(), blockLoc.getBlockX(), blockLoc.getBlockY(), blockLoc.getBlockZ(),
-                width, length, depth, type.id(), System.currentTimeMillis());
+        Region region = build();
         plugin.getRegions().add(region);
 
         done = true;

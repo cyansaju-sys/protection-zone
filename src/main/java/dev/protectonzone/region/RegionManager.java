@@ -141,33 +141,38 @@ public final class RegionManager {
             ConfigurationSection s = root.getConfigurationSection(key);
             if (s == null) continue;
             try {
-                Region r = new Region(
+                int width = s.contains("ancho") ? s.getInt("ancho") : s.getInt("radio") * 2 + 1;
+                int length = s.contains("largo") ? s.getInt("largo") : s.getInt("radio") * 2 + 1;
+                boolean sides = s.contains("norte");
+                Region r = sides ? new Region(
                         UUID.fromString(key),
                         UUID.fromString(Objects.requireNonNull(s.getString("dueno"))),
                         s.getString("nombre-dueno", "?"),
                         Objects.requireNonNull(s.getString("mundo")),
                         s.getInt("x"), s.getInt("y"), s.getInt("z"),
-                        s.contains("ancho") ? s.getInt("ancho") : s.getInt("radio") * 2 + 1,
-                        s.contains("largo") ? s.getInt("largo") : s.getInt("radio") * 2 + 1,
+                        s.getInt("norte"), s.getInt("sur"), s.getInt("este"), s.getInt("oeste"),
+                        s.getInt("profundidad"),
+                        s.getString("tipo", ""),
+                        s.getLong("creado")) : new Region(
+                        UUID.fromString(key),
+                        UUID.fromString(Objects.requireNonNull(s.getString("dueno"))),
+                        s.getString("nombre-dueno", "?"),
+                        Objects.requireNonNull(s.getString("mundo")),
+                        s.getInt("x"), s.getInt("y"), s.getInt("z"),
+                        width, length,
                         s.getInt("profundidad"),
                         s.getString("tipo", ""),
                         s.getLong("creado"));
                 for (String t : s.getStringList("confiados")) { // formato antiguo
                     r.trust(UUID.fromString(t));
                 }
-                for (String v : s.getStringList("visitantes")) {
-                    ZonePerm perm = parsePerm(v);
-                    if (perm != null) r.setVisitorPerm(perm, true);
+                for (ZonePerm perm : parsePerms(s.getStringList("visitantes"))) {
+                    r.setVisitorPerm(perm, true);
                 }
                 ConfigurationSection players = s.getConfigurationSection("jugadores");
                 if (players != null) {
                     for (String u : players.getKeys(false)) {
-                        List<ZonePerm> perms = new ArrayList<>();
-                        for (String v : players.getStringList(u)) {
-                            ZonePerm perm = parsePerm(v);
-                            if (perm != null) perms.add(perm);
-                        }
-                        r.setPlayerPerms(UUID.fromString(u), perms);
+                        r.setPlayerPerms(UUID.fromString(u), parsePerms(players.getStringList(u)));
                     }
                 }
                 regions.put(r.getId(), r);
@@ -177,6 +182,17 @@ public final class RegionManager {
             }
         }
         plugin.getLogger().info("Cargadas " + regions.size() + " zonas protegidas.");
+    }
+
+    /** Lee permisos guardados; el formato antiguo ROMPER + COLOCAR pasa a CONSTRUIR (solo si estaban los dos). */
+    private static Set<ZonePerm> parsePerms(List<String> names) {
+        Set<ZonePerm> out = EnumSet.noneOf(ZonePerm.class);
+        for (String v : names) {
+            ZonePerm perm = parsePerm(v);
+            if (perm != null) out.add(perm);
+        }
+        if (names.contains("ROMPER") && names.contains("COLOCAR")) out.add(ZonePerm.CONSTRUIR);
+        return out;
     }
 
     private static ZonePerm parsePerm(String name) {
@@ -199,6 +215,10 @@ public final class RegionManager {
             yaml.set(p + "z", r.getCoreZ());
             yaml.set(p + "ancho", r.getWidth());
             yaml.set(p + "largo", r.getLength());
+            yaml.set(p + "norte", r.getNorth());
+            yaml.set(p + "sur", r.getSouth());
+            yaml.set(p + "este", r.getEast());
+            yaml.set(p + "oeste", r.getWest());
             yaml.set(p + "profundidad", r.getDepth());
             yaml.set(p + "tipo", r.getType());
             yaml.set(p + "creado", r.getCreatedAt());

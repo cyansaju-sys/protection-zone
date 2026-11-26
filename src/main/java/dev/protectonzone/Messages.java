@@ -23,15 +23,25 @@ public final class Messages {
         this.plugin = plugin;
     }
 
+    /** Lee el mensaje del config; si falta (config antiguo), usa el valor por defecto del jar. */
+    private String raw(String key, String fallback) {
+        String path = "mensajes." + key;
+        String value = plugin.getConfig().getString(path);
+        if (value == null && plugin.getConfig().getDefaults() != null) {
+            value = plugin.getConfig().getDefaults().getString(path);
+        }
+        return value != null ? value : fallback;
+    }
+
     public Component get(String key, TagResolver... resolvers) {
         String prefix = plugin.getConfig().getString("mensajes.prefijo", "");
-        String raw = plugin.getConfig().getString("mensajes." + key, "<red>Falta el mensaje: " + key);
+        String raw = raw(key, "<red>Falta el mensaje: " + key);
         return mm.deserialize(prefix + raw, TagResolver.resolver(resolvers));
     }
 
     /** Mensaje sin prefijo (para títulos y textos de menús). */
     public Component plain(String key, TagResolver... resolvers) {
-        String raw = plugin.getConfig().getString("mensajes." + key, "<red>Falta el mensaje: " + key);
+        String raw = raw(key, "<red>Falta el mensaje: " + key);
         return mm.deserialize(raw, TagResolver.resolver(resolvers));
     }
 
@@ -41,19 +51,19 @@ public final class Messages {
 
     /** Mensaje en la barra de acción (encima del inventario). */
     public void actionBar(Player to, String key, TagResolver... resolvers) {
-        String raw = plugin.getConfig().getString("mensajes." + key, "");
+        String raw = raw(key, "");
         if (raw.isEmpty()) return;
         to.sendActionBar(mm.deserialize(raw, TagResolver.resolver(resolvers)));
     }
 
     /** "No puedes hacer eso aquí", con un pequeño cooldown para no hacer spam. */
-    public void deny(Player player, String ownerName) {
+    public void deny(Player player, dev.protectonzone.region.Region region) {
         long now = System.currentTimeMillis();
         Long last = lastDeny.get(player.getUniqueId());
         if (last != null && now - last < DENY_COOLDOWN_MS) return;
         lastDeny.put(player.getUniqueId(), now);
-        actionBar(player, "sin-permiso",
-                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("dueno", ownerName));
+        actionBar(player, region.isAbandoned() ? "sin-permiso-abandonada" : "sin-permiso",
+                net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("dueno", region.getOwnerName()));
     }
 
     public void forget(UUID uuid) {

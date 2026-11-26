@@ -105,9 +105,10 @@ public final class BloqueProtector extends JavaPlugin {
      * Se dibuja a la altura del jugador y en el límite inferior de la protección.
      */
     public void showBorder(Player player, Region region) {
-        int seconds = Math.max(1, getConfig().getInt("borde.segundos", 10));
-        int maxPerEdge = 200; // límite para zonas enormes
+        showBorder(player, region, Math.max(1, getConfig().getInt("borde.segundos", 10)));
+    }
 
+    public void showBorder(Player player, Region region, int seconds) {
         new BukkitRunnable() {
             int runs = seconds * 2; // cada 10 ticks = 0.5 s
 
@@ -118,29 +119,35 @@ public final class BloqueProtector extends JavaPlugin {
                     cancel();
                     return;
                 }
-                double y1 = player.getLocation().getY() + 1.0;
-                double y2 = region.minY() + 0.1;
-                double minX = region.minX(), maxX = region.maxX() + 1;
-                double minZ = region.minZ(), maxZ = region.maxZ() + 1;
-                double step = Math.max(1.0, (maxX - minX) / maxPerEdge);
-
-                for (double x = minX; x <= maxX; x += step) {
-                    particle(player, x, y1, minZ);
-                    particle(player, x, y1, maxZ);
-                }
-                for (double z = minZ; z <= maxZ; z += step) {
-                    particle(player, minX, y1, z);
-                    particle(player, maxX, y1, z);
-                }
-                // Esquinas del límite inferior (desde ahí hacia abajo se puede picar)
-                if (Math.abs(player.getLocation().getY() - y2) < 32) {
-                    for (double x = minX; x <= maxX; x += step * 2) {
-                        particle(player, x, y2, minZ);
-                        particle(player, x, y2, maxZ);
-                    }
-                }
+                drawBorder(player, region);
             }
         }.runTaskTimer(this, 0L, 10L);
+    }
+
+    /** Dibuja una vez el borde de la zona con partículas, solo para ese jugador. */
+    public void drawBorder(Player player, Region region) {
+        int maxPerEdge = 200; // límite para zonas enormes
+        double y1 = player.getLocation().getY() + 1.0;
+        double y2 = region.minY() + 0.1;
+        double minX = region.minX(), maxX = region.maxX() + 1;
+        double minZ = region.minZ(), maxZ = region.maxZ() + 1;
+        double step = Math.max(1.0, (maxX - minX) / maxPerEdge);
+
+        for (double x = minX; x <= maxX; x += step) {
+            particle(player, x, y1, minZ);
+            particle(player, x, y1, maxZ);
+        }
+        for (double z = minZ; z <= maxZ; z += step) {
+            particle(player, minX, y1, z);
+            particle(player, maxX, y1, z);
+        }
+        // Esquinas del límite inferior (desde ahí hacia abajo se puede picar)
+        if (Math.abs(player.getLocation().getY() - y2) < 32) {
+            for (double x = minX; x <= maxX; x += step * 2) {
+                particle(player, x, y2, minZ);
+                particle(player, x, y2, maxZ);
+            }
+        }
     }
 
     private void particle(Player player, double x, double y, double z) {

@@ -84,6 +84,9 @@ public final class ZoneMenu implements InventoryHolder {
                 inventory.setItem(29, button(Material.PLAYER_HEAD, "menu-jugadores", "menu-jugadores-lore"));
                 inventory.setItem(31, button(Material.ENDER_EYE, "menu-borde", "menu-borde-lore"));
                 inventory.setItem(33, button(Material.BARRIER, "menu-cerrar", null));
+                if (!region.isAbandoned()) {
+                    inventory.setItem(35, button(Material.RED_BED, "menu-abandonar", "menu-abandonar-lore"));
+                }
             }
             case PLAYERS -> {
                 List<UUID> list = listedPlayers();
@@ -201,6 +204,11 @@ public final class ZoneMenu implements InventoryHolder {
             plugin.showBorder(p, region);
         } else if (slot == 33) {
             p.closeInventory();
+        } else if (slot == 35 && !region.isAbandoned()) {
+            region.abandon();
+            plugin.getRegions().save();
+            p.closeInventory();
+            plugin.getMessages().send(p, "zona-abandonada");
         }
     }
 
