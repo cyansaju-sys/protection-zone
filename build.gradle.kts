@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.protectonzone"
-version = "1.0.4"
+version = "1.0.6"
 
 val paperVersion: String by project
 val javaVersion: String by project

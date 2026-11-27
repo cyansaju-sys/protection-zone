@@ -8,7 +8,7 @@ authors: [ BloqueProtector ]
 commands:
   proteccion:
     description: Gestiona tus zonas protegidas.
-    usage: /proteccion <menu|confiar|desconfiar|info|lista|ver|reasignar>
+    usage: /proteccion <menu|confiar|desconfiar|abandonar|info|lista|ver|reasignar>
     aliases: [ prot, pb ]
 
 permissions:

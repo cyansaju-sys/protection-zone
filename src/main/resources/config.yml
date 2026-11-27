@@ -115,6 +115,7 @@ mensajes:
     <yellow>/proteccion menu</yellow> <gray>- menú de permisos (o clic derecho al protector)
     <yellow>/proteccion confiar <jugador></yellow> <gray>- deja construir a alguien en tu zona
     <yellow>/proteccion desconfiar <jugador></yellow> <gray>- le quita el permiso
+    <yellow>/proteccion abandonar</yellow> <gray>- renuncias a la zona donde estás (sigue protegida)
     <yellow>/proteccion info</yellow> <gray>- información de la zona donde estás
     <yellow>/proteccion lista</yellow> <gray>- tus zonas
     <yellow>/proteccion ver</yellow> <gray>- muestra el borde de la zona

@@ -20,7 +20,7 @@ import java.util.*;
  */
 public final class ProtectorCommand implements TabExecutor {
 
-    private static final List<String> PLAYER_SUBS = List.of("menu", "confiar", "desconfiar", "info", "lista", "ver");
+    private static final List<String> PLAYER_SUBS = List.of("menu", "confiar", "desconfiar", "abandonar", "info", "lista", "ver");
     private static final List<String> ADMIN_SUBS = List.of("dar", "bypass", "recargar", "reasignar");
 
     private final BloqueProtector plugin;
@@ -59,6 +59,14 @@ public final class ProtectorCommand implements TabExecutor {
             case "menu" -> {
                 Region r = ownRegionHere(p);
                 if (r != null) dev.protectonzone.gui.ZoneMenu.openMain(plugin, p, r);
+            }
+            case "abandonar" -> {
+                Region r = ownRegionHere(p);
+                if (r != null) {
+                    r.abandon();
+                    plugin.getRegions().save();
+                    msg.send(p, "zona-abandonada");
+                }
             }
             case "info" -> info(p);
             case "lista" -> list(p);

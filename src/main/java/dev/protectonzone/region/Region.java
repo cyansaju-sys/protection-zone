@@ -108,8 +108,8 @@ public final class Region {
     public boolean isAbandoned() { return NO_OWNER.equals(owner); }
 
     /**
-     * El dueño abandona la zona: se mantiene la protección y nadie (salvo un admin) tiene permisos,
-     * pero los permisos concedidos se conservan guardados y vuelven a valer cuando la zona tenga dueño.
+     * El dueño abandona la zona: se mantiene la protección y los permisos concedidos a los visitantes
+     * y a jugadores concretos siguen valiendo. Nadie es dueño (el antiguo dueño pasa a ser un visitante más).
      */
     public void abandon() {
         owner = NO_OWNER;
@@ -125,14 +125,12 @@ public final class Region {
     /** Dueño o jugador con todos los permisos. */
     public boolean canBuild(UUID uuid) {
         if (isOwner(uuid)) return true;
-        if (isAbandoned()) return false;
         EnumSet<ZonePerm> set = playerPerms.get(uuid);
         return set != null && set.size() == ZonePerm.values().length;
     }
 
     public boolean has(UUID uuid, ZonePerm perm) {
         if (isOwner(uuid)) return true;
-        if (isAbandoned()) return false;
         EnumSet<ZonePerm> set = playerPerms.get(uuid);
         return set != null ? set.contains(perm) : visitorPerms.contains(perm);
     }
