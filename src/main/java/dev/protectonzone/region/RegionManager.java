@@ -57,6 +57,11 @@ public final class RegionManager {
 
     /** Primera zona que se cruza con el área indicada, o null si está libre. */
     public Region findOverlap(String world, int minX, int maxX, int minZ, int maxZ) {
+        return findOverlap(world, minX, maxX, minZ, maxZ, null);
+    }
+
+    /** Igual que {@link #findOverlap(String, int, int, int, int)}, pero ignorando la zona `ignore`. */
+    public Region findOverlap(String world, int minX, int maxX, int minZ, int maxZ, Region ignore) {
         Map<Long, List<Region>> worldIndex = index.get(world);
         if (worldIndex == null) return null;
         for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
@@ -64,7 +69,7 @@ public final class RegionManager {
                 List<Region> list = worldIndex.get(chunkKey(cx, cz));
                 if (list == null) continue;
                 for (Region r : list) {
-                    if (r.overlaps(world, minX, maxX, minZ, maxZ)) return r;
+                    if (r != ignore && r.overlaps(world, minX, maxX, minZ, maxZ)) return r;
                 }
             }
         }
@@ -94,6 +99,14 @@ public final class RegionManager {
     public void remove(Region region) {
         regions.remove(region.getId());
         unindexRegion(region);
+        save();
+    }
+
+    /** Cambia el tamaño de una zona y actualiza el índice. El llamador debe haber comprobado que no se cruza con otras. */
+    public void resize(Region region, int north, int south, int east, int west, int depth) {
+        unindexRegion(region);
+        region.resize(north, south, east, west, depth);
+        indexRegion(region);
         save();
     }
 

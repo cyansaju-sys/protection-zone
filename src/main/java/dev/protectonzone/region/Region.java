@@ -23,8 +23,8 @@ public final class Region {
     private final String world;
     private final int coreX, coreY, coreZ;
     // Bloques que se extienden desde el protector (sin contarlo) hacia cada lado
-    private final int north, south, east, west;
-    private final int depth;
+    private int north, south, east, west;
+    private int depth;
     private final String type;
     private final long createdAt;
     /** Permisos que tienen todos los visitantes. */
@@ -99,6 +99,15 @@ public final class Region {
     public boolean isCore(Block block) {
         return block.getWorld().getName().equals(world)
                 && block.getX() == coreX && block.getY() == coreY && block.getZ() == coreZ;
+    }
+
+    /** Cambia la extensión de la zona hacia cada lado y su profundidad. */
+    public void resize(int north, int south, int east, int west, int depth) {
+        this.north = Math.max(0, north);
+        this.south = Math.max(0, south);
+        this.east = Math.max(0, east);
+        this.west = Math.max(0, west);
+        this.depth = Math.max(0, depth);
     }
 
     // ---- Permisos ----

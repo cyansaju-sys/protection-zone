@@ -16,11 +16,11 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 
 /**
- * /proteccion <dar|confiar|desconfiar|info|lista|ver|bypass|recargar>
+ * /proteccion <dar|confiar|desconfiar|modificar|info|lista|ver|bypass|recargar>
  */
 public final class ProtectorCommand implements TabExecutor {
 
-    private static final List<String> PLAYER_SUBS = List.of("menu", "confiar", "desconfiar", "abandonar", "info", "lista", "ver");
+    private static final List<String> PLAYER_SUBS = List.of("menu", "confiar", "desconfiar", "abandonar", "modificar", "info", "lista", "ver");
     private static final List<String> ADMIN_SUBS = List.of("dar", "bypass", "recargar", "reasignar");
 
     private final BloqueProtector plugin;
@@ -68,6 +68,7 @@ public final class ProtectorCommand implements TabExecutor {
                     msg.send(p, "zona-abandonada");
                 }
             }
+            case "modificar", "ampliar", "reducir" -> modify(p);
             case "info" -> info(p);
             case "lista" -> list(p);
             case "ver" -> show(p);
@@ -163,6 +164,18 @@ public final class ProtectorCommand implements TabExecutor {
 
         String key = add ? (changed ? "confiado" : "ya-confiado") : (changed ? "desconfiado" : "no-confiado");
         msg.send(p, key, Placeholder.unparsed("jugador", name));
+    }
+
+    // /proteccion modificar: abre el menú de tamaño para la zona actual
+    private void modify(Player p) {
+        Region r = ownRegionHere(p);
+        if (r == null) return;
+        ProtectorType type = plugin.getItems().getType(r.getType());
+        if (type == null) {
+            msg.send(p, "tipo-no-existe", Placeholder.unparsed("tipo", r.getType()));
+            return;
+        }
+        dev.protectonzone.gui.SizeMenu.beginModify(plugin, p, r, type);
     }
 
     private void info(Player p) {

@@ -12,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -51,18 +52,29 @@ public final class SizeMenu implements InventoryHolder {
     private int north, south, east, west, depth;
     private boolean done;
     private boolean previewing;
+    /** Zona existente que se está modificando (null si es una colocación nueva). */
+    private final Region editing;
 
-    private SizeMenu(BloqueProtector plugin, Player player, Block block, ProtectorType type) {
+    private SizeMenu(BloqueProtector plugin, Player player, Location loc, ProtectorType type, Region editing) {
         this.plugin = plugin;
         this.player = player;
-        this.blockLoc = block.getLocation();
+        this.blockLoc = loc;
         this.type = type;
-        int half = (type.size() - 1) / 2;
-        this.north = half;
-        this.west = half;
-        this.south = type.size() - 1 - half;
-        this.east = type.size() - 1 - half;
-        this.depth = type.depth();
+        this.editing = editing;
+        if (editing != null) {
+            this.north = editing.getNorth();
+            this.south = editing.getSouth();
+            this.east = editing.getEast();
+            this.west = editing.getWest();
+            this.depth = editing.getDepth();
+        } else {
+            int half = (type.size() - 1) / 2;
+            this.north = half;
+            this.west = half;
+            this.south = type.size() - 1 - half;
+            this.east = type.size() - 1 - half;
+            this.depth = type.depth();
+        }
         this.inventory = Bukkit.createInventory(this, 54, plugin.getMessages().plain("tamano-titulo"));
         refresh();
     }
@@ -71,8 +83,19 @@ public final class SizeMenu implements InventoryHolder {
 
     /** Registra la colocación pendiente y abre el menú (al tick siguiente). */
     public static void begin(BloqueProtector plugin, Player player, Block block, ProtectorType type) {
+        open(plugin, player, new SizeMenu(plugin, player, block.getLocation(), type, null));
+    }
+
+    /** Abre el mismo menú para modificar una zona ya creada (agrandarla o reducirla). */
+    public static void beginModify(BloqueProtector plugin, Player player, Region region, ProtectorType type) {
+        World w = Bukkit.getWorld(region.getWorld());
+        if (w == null) return;
+        Location loc = new Location(w, region.getCoreX(), region.getCoreY(), region.getCoreZ());
+        open(plugin, player, new SizeMenu(plugin, player, loc, type, region));
+    }
+
+    private static void open(BloqueProtector plugin, Player player, SizeMenu menu) {
         cancelPending(player.getUniqueId());
-        SizeMenu menu = new SizeMenu(plugin, player, block, type);
         PENDING.put(player.getUniqueId(), menu);
         menu.startLivePreview();
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -110,6 +133,10 @@ public final class SizeMenu implements InventoryHolder {
     /** Quita el bloque colocado y devuelve el protector al jugador. */
     private void undo() {
         done = true;
+        if (editing != null) { // modificación: no hay bloque que devolver
+            PENDING.remove(player.getUniqueId(), this);
+            return;
+        }
         if (PENDING.remove(player.getUniqueId(), this)) {
             Block b = blockLoc.getBlock();
             if (b.getType() == type.material()) b.setType(Material.AIR);
@@ -136,7 +163,7 @@ public final class SizeMenu implements InventoryHolder {
     private Region overlap() {
         return plugin.getRegions().findOverlap(blockLoc.getWorld().getName(),
                 blockLoc.getBlockX() - west, blockLoc.getBlockX() + east,
-                blockLoc.getBlockZ() - north, blockLoc.getBlockZ() + south);
+                blockLoc.getBlockZ() - north, blockLoc.getBlockZ() + south, editing);
     }
 
     private Region build() {
@@ -333,7 +360,30 @@ public final class SizeMenu implements InventoryHolder {
         return Math.max(min, Math.min(max, v));
     }
 
+    private void confirmModify() {
+        if (plugin.getRegions().getByCore(blockLoc.getBlock()) != editing) { // la zona ya no existe
+            player.closeInventory();
+            return;
+        }
+        Region overlap = overlap();
+        if (overlap != null) {
+            plugin.getMessages().send(player, "zona-ocupada",
+                    Placeholder.unparsed("dueno", overlap.getOwnerName()));
+            return;
+        }
+        plugin.getRegions().resize(editing, north, south, east, west, depth);
+        done = true;
+        PENDING.remove(player.getUniqueId(), this);
+        player.closeInventory();
+        plugin.getMessages().send(player, "zona-modificada", Placeholder.unparsed("tamano", editing.sizeText()));
+        plugin.showBorder(player, editing);
+    }
+
     private void confirm() {
+        if (editing != null) {
+            confirmModify();
+            return;
+        }
         Block block = blockLoc.getBlock();
         if (block.getType() != type.material()) { // el bloque ya no está
             player.closeInventory();
