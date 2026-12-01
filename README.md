@@ -16,6 +16,8 @@ Necesitas **Java 21**.
 El plugin queda en `build/libs/protection-zone-<versión>.jar`. Cópialo a la carpeta
 `plugins/` de tu servidor y reinícialo.
 
+Con `./gradlew prod` se compila y queda solo el jar final en la carpeta `prod/`.
+
 > **Versión del servidor:** se compila con Java 21 contra la API 1.21.11, así que el
 > mismo `.jar` funciona en Paper/Purpur 1.21.x (Java 21) y en 26.x (Java 25).
 

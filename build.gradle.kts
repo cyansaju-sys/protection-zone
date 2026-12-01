@@ -33,3 +33,12 @@ tasks.processResources {
         expand(props)
     }
 }
+
+// ./gradlew prod → compila y deja solo el jar final en prod/ (listo para subir al servidor).
+// prod/ se vacía en cada ejecución, así no quedan jars de versiones anteriores.
+tasks.register<Sync>("prod") {
+    group = "build"
+    description = "Compila el plugin y copia el jar a prod/."
+    from(tasks.jar)
+    into(layout.projectDirectory.dir("prod"))
+}

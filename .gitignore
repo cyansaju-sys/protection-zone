@@ -11,6 +11,9 @@ build/
 .project
 .settings/
 
+# Jar listo para producción (./gradlew prod)
+prod/
+
 # Servidor de pruebas
 run/
 logs/

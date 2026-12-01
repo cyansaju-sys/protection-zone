@@ -6,6 +6,7 @@ Plugin de Paper/Purpur (Java 21, Gradle Kotlin DSL) que protege terrenos al colo
 
 - Compilar: `./gradlew build` → jar en `build/libs/protection-zone-<version>.jar`
 - Limpiar y recompilar: `./gradlew clean build`
+- Jar para producción: `./gradlew prod` → solo el jar final en `prod/` (se vacía en cada ejecución; ignorada por git)
 - **El build lo ejecuta el usuario, no el agente**: no ejecutes `./gradlew` ni compiles; limítate a editar el código y avisar de que hay que compilar.
 - No hay servidor de desarrollo ni tests (no existe `src/test`): para probar, copia el jar a `plugins/` de un servidor Paper/Purpur 1.21.x y reinícialo.
 
