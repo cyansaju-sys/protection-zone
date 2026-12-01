@@ -1,10 +1,10 @@
-# BloqueProtector
+# protection-zone
 
 Plugin de Paper/Purpur (Java 21, Gradle Kotlin DSL) que protege terrenos al colocar un bloque protector. Sin dependencias en runtime, solo `paper-api` (`compileOnly`). Versiones de Paper y Java en `gradle.properties`. Más detalle de uso en `README.md`.
 
 ## Comandos
 
-- Compilar: `./gradlew build` → jar en `build/libs/BloqueProtector-<version>.jar`
+- Compilar: `./gradlew build` → jar en `build/libs/protection-zone-<version>.jar`
 - Limpiar y recompilar: `./gradlew clean build`
 - **El build lo ejecuta el usuario, no el agente**: no ejecutes `./gradlew` ni compiles; limítate a editar el código y avisar de que hay que compilar.
 - No hay servidor de desarrollo ni tests (no existe `src/test`): para probar, copia el jar a `plugins/` de un servidor Paper/Purpur 1.21.x y reinícialo.
@@ -13,7 +13,7 @@ Plugin de Paper/Purpur (Java 21, Gradle Kotlin DSL) que protege terrenos al colo
 
 - `BloqueProtector.java`: clase principal (`JavaPlugin`), constantes de permisos y bypass de admins.
 - `command/ProtectorCommand.java`: comando `/proteccion` (alias `prot`, `pb`).
-- `region/`: modelo y lógica de zonas (`Region`, `RegionManager`, `StructureDetector`, `ZonePerm`). Se guardan en `plugins/BloqueProtector/regiones.yml`.
+- `region/`: modelo y lógica de zonas (`Region`, `RegionManager`, `StructureDetector`, `ZonePerm`). Se guardan en `plugins/protection-zone/regiones.yml`.
 - `listener/ProtectionListener.java`: eventos que aplican la protección.
 - `gui/`: menús de inventario (`SizeMenu`, `ZoneMenu`) y `MenuListener`.
 - `item/`: tipos de protector (`ProtectorType`) e ítems/recetas (`ProtectorItems`), definidos en `config.yml`.

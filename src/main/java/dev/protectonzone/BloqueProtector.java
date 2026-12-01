@@ -14,10 +14,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public final class BloqueProtector extends JavaPlugin {
 
@@ -32,6 +37,7 @@ public final class BloqueProtector extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        migrateOldDataFolder();
         saveDefaultConfig();
 
         messages = new Messages(this);
@@ -56,6 +62,27 @@ public final class BloqueProtector extends JavaPlugin {
         dev.protectonzone.gui.SizeMenu.cancelAll();
         if (regions != null) regions.save();
         if (items != null) items.unregisterRecipes();
+    }
+
+    /**
+     * El plugin antes se llamaba BloqueProtector y guardaba sus datos en plugins/BloqueProtector/.
+     * Si existe esa carpeta y aún no existe la nueva, se copia (config.yml, regiones.yml...).
+     * La carpeta vieja se deja intacta como copia de seguridad.
+     */
+    private void migrateOldDataFolder() {
+        Path newDir = getDataFolder().toPath();
+        Path oldDir = newDir.resolveSibling("BloqueProtector");
+        if (Files.exists(newDir) || !Files.isDirectory(oldDir)) return;
+        try (Stream<Path> paths = Files.walk(oldDir)) {
+            for (Path source : (Iterable<Path>) paths::iterator) {
+                Path target = newDir.resolve(oldDir.relativize(source).toString());
+                if (Files.isDirectory(source)) Files.createDirectories(target);
+                else Files.copy(source, target, StandardCopyOption.COPY_ATTRIBUTES);
+            }
+            getLogger().info("Datos copiados de plugins/BloqueProtector/ a " + newDir.getFileName() + "/.");
+        } catch (IOException e) {
+            getLogger().severe("No se pudieron copiar los datos de plugins/BloqueProtector/: " + e.getMessage());
+        }
     }
 
     public void reload() {
