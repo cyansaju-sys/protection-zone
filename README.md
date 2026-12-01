@@ -93,3 +93,8 @@ Las zonas se guardan en `plugins/protection-zone/regiones.yml`.
 > **Si venías de BloqueProtector:** borra el jar viejo de `plugins/`. Al arrancar, si existe
 > `plugins/BloqueProtector/` y todavía no existe `plugins/protection-zone/`, se copian la
 > configuración y las zonas. La carpeta vieja queda como copia de seguridad.
+
+## Créditos
+
+El código de este plugin se hizo con ayuda de inteligencia artificial; las ideas son
+mías.
